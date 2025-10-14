@@ -1,103 +1,128 @@
-import Image from "next/image";
+import Link from "next/link";
 
 export default function Home() {
   return (
-    <div className="font-sans grid grid-rows-[20px_1fr_20px] items-center justify-items-center min-h-screen p-8 pb-20 gap-16 sm:p-20">
-      <main className="flex flex-col gap-[32px] row-start-2 items-center sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={180}
-          height={38}
-          priority
-        />
-        <ol className="font-mono list-inside list-decimal text-sm/6 text-center sm:text-left">
-          <li className="mb-2 tracking-[-.01em]">
-            Get started by editing{" "}
-            <code className="bg-black/[.05] dark:bg-white/[.06] font-mono font-semibold px-1 py-0.5 rounded">
-              src/app/page.tsx
-            </code>
-            .
-          </li>
-          <li className="tracking-[-.01em]">
-            Save and see your changes instantly.
-          </li>
-        </ol>
-
-        <div className="flex gap-4 items-center flex-col sm:flex-row">
-          <a
-            className="rounded-full border border-solid border-transparent transition-colors flex items-center justify-center bg-foreground text-background gap-2 hover:bg-[#383838] dark:hover:bg-[#ccc] font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 sm:w-auto"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={20}
-              height={20}
-            />
-            Deploy now
-          </a>
-          <a
-            className="rounded-full border border-solid border-black/[.08] dark:border-white/[.145] transition-colors flex items-center justify-center hover:bg-[#f2f2f2] dark:hover:bg-[#1a1a1a] hover:border-transparent font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 w-full sm:w-auto md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Read our docs
-          </a>
+    <div className="mx-auto flex max-w-6xl flex-col gap-16 px-4 py-16 sm:px-6 lg:px-8">
+      <section className="grid gap-10 lg:grid-cols-[1.2fr_1fr] lg:items-center">
+        <div className="space-y-6">
+          <div className="inline-flex rounded-sm border border-[#3bff99]/60 px-3 py-1 text-xs uppercase tracking-[0.4em] text-[#3bff99]/80">
+            Retro Terminal Experience
+          </div>
+          <h1 className="text-4xl leading-snug text-[#f3fff6] sm:text-5xl">
+            Turn any image or GIF into pulse-pounding ASCII art.
+          </h1>
+          <p className="max-w-xl text-lg text-[#abf4c9]/80">
+            업로드하거나 링크만 붙여넣으면, 90년대 맥 터미널 감성으로
+            재탄생한 ASCII 아트가 바로 생성됩니다. 프리셋과 품질, 컬러를 자유롭게
+            조정하세요.
+          </p>
+          <div className="flex flex-wrap gap-4">
+            <Link
+              href="/editor"
+              className="rounded border border-[#3bff99] bg-[#3bff99]/10 px-6 py-3 text-lg uppercase tracking-[0.3em] text-[#3bff99] transition hover:bg-[#3bff99]/20"
+            >
+              편집 시작하기
+            </Link>
+            <a
+              href="#how-it-works"
+              className="rounded border border-[#3bff99]/50 px-6 py-3 text-lg uppercase tracking-[0.3em] text-[#abf4c9]/80 transition hover:border-[#3bff99] hover:text-[#3bff99]"
+            >
+              사용 방법
+            </a>
+          </div>
         </div>
-      </main>
-      <footer className="row-start-3 flex gap-[24px] flex-wrap items-center justify-center">
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/file.svg"
-            alt="File icon"
-            width={16}
-            height={16}
-          />
-          Learn
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/window.svg"
-            alt="Window icon"
-            width={16}
-            height={16}
-          />
-          Examples
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/globe.svg"
-            alt="Globe icon"
-            width={16}
-            height={16}
-          />
-          Go to nextjs.org →
-        </a>
-      </footer>
+        <div className="relative">
+          <div className="rounded-lg border border-[#3bff99]/50 bg-black/40 p-6 shadow-[0_0_40px_rgba(59,255,153,0.15)]">
+            <div className="mb-4 flex items-center justify-between text-xs uppercase text-[#3bff99]/70">
+              <span>ASCII Preview</span>
+              <span>fps 12 · preset retro</span>
+            </div>
+            <pre className="overflow-hidden rounded bg-[#020509]/80 p-4 font-mono text-[10px] leading-[1.2] text-[#3bff99]/90">
+{`@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+@@@@@@@@@@%%%%%@@@@@@@@@%%%%%%@@@@@@@
+@@@@@@%%%%+++===%%%%%%%===+++%%%@@@@@
+@@@@@%%%++::::---+++=---::::++%%@@@@@
+@@@@%%%+::-==++++=====++++==-:+%%%@@@
+@@@%%%%--=++==--:::::::--==++--%%%%@@
+@@@%%%+-=++=---:::::::----=++=-+%%@@@
+@@@%%%+=++++=---::::::---=++++=+%%@@@
+@@@%%%+=+++*#*=--::::--=*#*+++==%%@@@
+@@@%%%+=++++===--::::--===++++=+%%@@@
+@@@@%%#+==----::::.:::::----==+%%%@@@
+@@@@%%%++=-:::::+@@@@+:::::-=+%%%@@@@
+@@@@@@@%%*+--:::-*@@#-:::--+*%@@@@@@@
+@@@@@@@@@%%#+=-:::::::--=+*%@@@@@@@@@
+@@@@@@@@@@@@@%%*+===+*#%@@@@@@@@@@@@@`}
+            </pre>
+          </div>
+        </div>
+      </section>
+
+      <section className="grid gap-8 md:grid-cols-3">
+        {[
+          {
+            title: "이미지 · GIF 지원",
+            desc: "PNG, JPG, WebP, GIF를 업로드하거나 URL로 불러와 ASCII 아트로 변환하세요.",
+          },
+          {
+            title: "프리셋 & 커스터마이즈",
+            desc: "기본 프리셋에서 시작하고 문자 집합, 밝기, 컬러 모드를 자유롭게 변경할 수 있습니다.",
+          },
+          {
+            title: "다운로드 준비 완료",
+            desc: "PNG, TXT, GIF(애니메이션 업로드 시)로 결과물을 내보내고 공유하세요.",
+          },
+        ].map((feature) => (
+          <div
+            key={feature.title}
+            className="rounded-lg border border-[#3bff99]/40 bg-black/30 p-6 shadow-[0_0_24px_rgba(59,255,153,0.08)]"
+          >
+            <h3 className="text-xl text-[#f3fff6]">{feature.title}</h3>
+            <p className="mt-4 text-sm text-[#abf4c9]/80">{feature.desc}</p>
+          </div>
+        ))}
+      </section>
+
+      <section
+        id="how-it-works"
+        className="grid gap-8 lg:grid-cols-[1fr_1.2fr] lg:items-center"
+      >
+        <div className="space-y-4">
+          <h2 className="text-3xl text-[#f3fff6]">어떻게 동작하나요?</h2>
+          <p className="text-sm text-[#abf4c9]/80">
+            서버리스 파이프라인이 이미지를 분석하고 원하는 품질과 프리셋에 맞춰
+            ASCII 문자로 다시 구성합니다. GIF의 경우 프레임 간격도 그대로
+            유지됩니다.
+          </p>
+        </div>
+        <ol className="space-y-6 border-l border-[#3bff99]/40 pl-6">
+          {[
+            {
+              step: "01",
+              title: "이미지 업로드 또는 링크 붙여넣기",
+              desc: "5MB 이하 파일을 드래그 & 드롭하거나 URL을 입력하면 바로 분석이 시작됩니다.",
+            },
+            {
+              step: "02",
+              title: "프리셋 선택 및 세부 조정",
+              desc: "문자 세트, 품질(low/mid/high), 컬러 모드, 밝기/감마 값을 조정해 나만의 스타일 완성.",
+            },
+            {
+              step: "03",
+              title: "변환 실행 및 다운로드",
+              desc: "변환 버튼을 누르면 ASCII 프리뷰가 나타나고, 원하는 포맷으로 내보낼 수 있습니다.",
+            },
+          ].map((item) => (
+            <li key={item.step} className="relative pl-10">
+              <span className="absolute left-0 top-0 rounded-sm border border-[#3bff99] px-2 py-1 text-xs text-[#3bff99]/90">
+                {item.step}
+              </span>
+              <h3 className="text-lg text-[#f3fff6]">{item.title}</h3>
+              <p className="mt-2 text-sm text-[#abf4c9]/80">{item.desc}</p>
+            </li>
+          ))}
+        </ol>
+      </section>
     </div>
   );
 }

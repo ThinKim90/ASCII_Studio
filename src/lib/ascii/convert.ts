@@ -12,10 +12,10 @@ import {
   resolveColorPalette,
 } from "./presets";
 
-const QUALITY_SCALE: Record<QualityLevel, number> = {
-  low: 0.04,
-  mid: 0.06,
-  high: 0.08,
+const QUALITY_TARGET_COLUMNS: Record<QualityLevel, { image: number; gif: number }> = {
+  low: { image: 100, gif: 100 },
+  mid: { image: 150, gif: 150 },
+  high: { image: 200, gif: 200 },
 };
 
 const GIF_HEADER = Buffer.from([0x47, 0x49, 0x46]);
@@ -28,26 +28,43 @@ const DEFAULT_GIF_FRAME_DELAY_MS = 100;
  */
 const CHARACTER_PIXEL_ASPECT_RATIO = 0.55;
 
+const MIN_ASCII_DIMENSIONS = {
+  image: { width: 20, height: 12 },
+  gif: { width: 24, height: 18 },
+} as const;
+
 export const PLACEHOLDER_FRAME: string[] = [
   "@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@",
   "@@@ ASCII PIPELINE COMING SOON @@",
   "@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@",
 ];
 
-function getScaleForQuality(quality: QualityLevel) {
-  return QUALITY_SCALE[quality] ?? QUALITY_SCALE.mid;
-}
-
 function computeTargetDimensions(
   baseWidth: number,
   baseHeight: number,
   quality: QualityLevel,
+  mode: "image" | "gif",
 ): { width: number; height: number } {
-  const scale = getScaleForQuality(quality);
-  const targetWidth = Math.max(Math.round(baseWidth * scale), 8);
-  const targetHeight = Math.max(
-    Math.round(baseHeight * scale * CHARACTER_PIXEL_ASPECT_RATIO),
-    4,
+  const targetColumns =
+    QUALITY_TARGET_COLUMNS[quality]?.[mode] ??
+    QUALITY_TARGET_COLUMNS.mid[mode];
+  const minDimensions = MIN_ASCII_DIMENSIONS[mode];
+
+  const requestedScale = Math.min(targetColumns / Math.max(baseWidth, 1), 1);
+  let targetWidth = Math.round(baseWidth * requestedScale);
+  targetWidth = Math.max(
+    targetWidth,
+    Math.min(minDimensions.width, Math.max(baseWidth, 1)),
+  );
+  targetWidth = Math.min(targetWidth, Math.max(baseWidth, 1));
+
+  const effectiveScale = targetWidth / Math.max(baseWidth, 1);
+  let targetHeight = Math.round(
+    baseHeight * effectiveScale * CHARACTER_PIXEL_ASPECT_RATIO,
+  );
+  targetHeight = Math.max(
+    targetHeight,
+    Math.min(minDimensions.height, Math.max(baseHeight, 1)),
   );
 
   return { width: targetWidth, height: targetHeight };
@@ -81,26 +98,38 @@ function mapPixelsToAscii(
       const g = pixels[idx + 1] ?? 0;
       const b = pixels[idx + 2] ?? 0;
       const brightness = (r + g + b) / 3;
-      const normalized = brightness / 255;
-      const mappedIndex =
-        options.toneMode === "inverted"
-          ? Math.min(Math.round(normalized * (charCount - 1)), charCount - 1)
-          : Math.max(
-              charCount - 1 - Math.round(normalized * (charCount - 1)),
-              0,
-            );
+      const gamma = Math.max(0.1, Math.min(options.gamma ?? 1, 5));
+      const brightnessOffset = Math.max(
+        -0.5,
+        Math.min((options.brightnessOffset ?? 0) / 100, 0.5),
+      );
+
+      let normalized = brightness / 255;
+      if (gamma !== 1) {
+        normalized = Math.pow(normalized, gamma);
+      }
+      normalized = Math.min(Math.max(normalized + brightnessOffset, 0), 1);
+
+      let mappedIndex = Math.min(
+        Math.round(normalized * (charCount - 1)),
+        charCount - 1,
+      );
+      if (options.toneMode !== "inverted") {
+        mappedIndex = Math.max(charCount - 1 - mappedIndex, 0);
+      }
       const char = characters[mappedIndex] ?? characters[charCount - 1];
       line += char;
 
       if (colorLine) {
         let colorValue: string;
+        const adjustedGray = Math.round(normalized * 255);
         if (options.toneMode === "color") {
           colorValue = `rgb(${r}, ${g}, ${b})`;
         } else if (options.toneMode === "inverted") {
-          colorValue = `rgb(${255 - r}, ${255 - g}, ${255 - b})`;
+          const invertedGray = 255 - adjustedGray;
+          colorValue = `rgb(${invertedGray}, ${invertedGray}, ${invertedGray})`;
         } else {
-          const gray = Math.round(brightness);
-          colorValue = `rgb(${gray}, ${gray}, ${gray})`;
+          colorValue = `rgb(${adjustedGray}, ${adjustedGray}, ${adjustedGray})`;
         }
         colorLine.push({
           char,
@@ -124,17 +153,15 @@ function mapPixelsToAscii(
 async function rasterizeImage(
   buffer: Buffer,
   { quality }: ConversionOptions,
+  mode: "image" | "gif" = "image",
 ): Promise<{ pixels: Uint8Array; width: number; height: number }> {
   const image = sharp(buffer).rotate().ensureAlpha();
   const meta = await image.metadata();
 
   const baseWidth = meta.width ?? 80;
   const baseHeight = meta.height ?? 40;
-  const { width: targetWidth, height: targetHeight } = computeTargetDimensions(
-    baseWidth,
-    baseHeight,
-    quality,
-  );
+  const { width: targetWidth, height: targetHeight } =
+    computeTargetDimensions(baseWidth, baseHeight, quality, mode);
 
   const resized = await image
     .resize(targetWidth, targetHeight, {
@@ -239,7 +266,7 @@ async function convertGif(
     }
 
     const { width: targetWidth, height: targetHeight } =
-      computeTargetDimensions(baseWidth, baseFrameHeight, options.quality);
+      computeTargetDimensions(baseWidth, baseFrameHeight, options.quality, "gif");
 
     const { data, info } = await animated
       .clone()

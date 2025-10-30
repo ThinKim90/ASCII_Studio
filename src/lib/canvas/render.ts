@@ -43,13 +43,9 @@ export function renderAsciiToCanvas(
   tempCtx.font = `${fontSize}px ${fontFamily}`;
   const charWidth = tempCtx.measureText("M").width;
 
-  // 모노스페이스 문자의 종횡비 보정 (서버와 동일한 값 사용)
-  const CHARACTER_PIXEL_ASPECT_RATIO = 0.55;
-  const adjustedLineHeight = lineHeight * CHARACTER_PIXEL_ASPECT_RATIO;
-
-  // Canvas 크기 계산 (실제 문자 너비 기반, 비율 보정 적용)
+  // Canvas 크기 계산 (실제 문자 너비 기반)
   const canvasWidth = Math.ceil(asciiWidth * charWidth);
-  const canvasHeight = Math.ceil(asciiHeight * adjustedLineHeight);
+  const canvasHeight = Math.ceil(asciiHeight * lineHeight);
 
   // Canvas 생성
   const canvas = document.createElement("canvas");
@@ -72,14 +68,14 @@ export function renderAsciiToCanvas(
   // ASCII 텍스트 렌더링
   if (colorized && colorized.length > 0) {
     // 컬러 모드: 각 셀의 색상을 개별적으로 렌더링
-    renderColorizedAscii(ctx, colorized, charWidth, adjustedLineHeight);
+    renderColorizedAscii(ctx, colorized, charWidth, lineHeight);
   } else {
     // 단색 모드: 전체 텍스트를 한 번에 렌더링
     ctx.fillStyle = textColor;
     for (let y = 0; y < asciiHeight; y++) {
       const line = ascii[y];
       if (line) {
-        ctx.fillText(line, 0, y * adjustedLineHeight);
+        ctx.fillText(line, 0, y * lineHeight);
       }
     }
   }

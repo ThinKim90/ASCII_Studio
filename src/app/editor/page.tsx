@@ -103,7 +103,7 @@ function FloatingToolbar({
   };
 
   return (
-    <div className="pointer-events-none fixed inset-x-0 top-6 z-30 flex justify-center px-4 sm:top-8">
+    <div className="pointer-events-none fixed inset-x-0 bottom-6 z-30 flex justify-center px-4 sm:bottom-8">
       <div className="pointer-events-auto flex w-full max-w-3xl flex-wrap items-center gap-3 rounded-full border border-[#3bff99]/40 bg-black/80 px-4 py-3 text-xs text-[#f3fff6] shadow-xl backdrop-blur sm:flex-nowrap">
         <button
           type="button"
@@ -152,7 +152,7 @@ function FloatingToolbar({
                 다운로드
               </button>
               {isDownloadOpen && (
-                <div className="absolute right-0 top-full z-20 mt-2 w-48 overflow-hidden rounded-lg border border-[#3bff99]/40 bg-black/90 text-left text-[11px] text-[#f3fff6] shadow-lg backdrop-blur">
+                <div className="absolute right-0 bottom-full z-20 mb-2 w-48 overflow-hidden rounded-lg border border-[#3bff99]/40 bg-black/90 text-left text-[11px] text-[#f3fff6] shadow-lg backdrop-blur">
                   {downloadOptions.map((option) => (
                     <button
                       key={option.id}
@@ -983,7 +983,7 @@ export default function EditorPage() {
   );
 
   return (
-    <div className="relative min-h-screen pb-36">
+    <div className="relative min-h-screen">
       <input
         ref={fileInputRef}
         type="file"
@@ -991,169 +991,105 @@ export default function EditorPage() {
         className="hidden"
         onChange={handleFileChange}
       />
-      <div className="mx-auto flex max-w-6xl flex-col gap-8 px-4 pb-40 pt-32 sm:px-6 lg:px-8">
-        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#3bff99]/40 pb-4">
-          <div>
-            <h1 className="text-3xl text-[#f3fff6]">ASCII Editor</h1>
-            <p className="text-sm text-[#abf4c9]/80">
-              플로팅 메뉴에서 소스를 선택하고, 세팅 패널에서 세부 옵션을 조정해 보세요.
-            </p>
-          </div>
-          <Link
-            href="/"
-            className="rounded border border-[#3bff99]/50 px-4 py-2 text-xs uppercase tracking-[0.3em] text-[#3bff99]/80 transition hover:border-[#3bff99] hover:text-[#3bff99]"
-          >
-            ← 홈으로
-          </Link>
-        </div>
-
-        <section className="rounded-lg border border-[#3bff99]/40 bg-black/30 p-6 shadow-lg">
-          <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-            <div>
-              <h2 className="text-xl text-[#f3fff6]">미리보기</h2>
-              <p className="mt-1 text-xs text-[#abf4c9]/70">
-                {isProcessing
-                  ? "서버에서 ASCII 변환을 수행 중입니다..."
-                  : canConvert
-                    ? "설정을 마친 뒤 변환 버튼을 눌러 결과를 확인하세요."
-                    : "먼저 파일을 업로드하거나 링크를 입력해 주세요."}
-              </p>
-            </div>
-            <div className="flex flex-wrap items-center gap-2 text-[11px] text-[#abf4c9]/60">
-              <span className="rounded-full border border-[#3bff99]/20 px-3 py-1">
+      
+      <section 
+        className="relative flex items-center justify-center overflow-auto transition-colors" 
+        style={{ 
+          minHeight: "calc(100vh - 57px)",
+          backgroundColor: previewColors.background,
+          color: previewColors.text,
+        }}
+      >
+        {/* Settings Chips Overlay - 프리뷰 영역 상단에 고정 */}
+        <div className="absolute left-0 right-0 top-0 z-20 flex justify-center px-4 pt-4">
+          <div className="w-full max-w-7xl">
+            <div className="flex flex-wrap items-center gap-2 rounded-lg border border-[#3bff99]/20 bg-black/60 px-4 py-3 text-[11px] text-[#abf4c9]/70 backdrop-blur">
+              <span className="rounded-full border border-[#3bff99]/20 bg-black/40 px-3 py-1">
                 프리셋: {selectedPreset?.label ?? "커스텀"}
               </span>
-              <span className="rounded-full border border-[#3bff99]/20 px-3 py-1">
+              <span className="rounded-full border border-[#3bff99]/20 bg-black/40 px-3 py-1">
                 품질: {selectedQuality?.label ?? "MID"}
               </span>
-              <span className="rounded-full border border-[#3bff99]/20 px-3 py-1">
+              <span className="rounded-full border border-[#3bff99]/20 bg-black/40 px-3 py-1">
                 톤: {selectedTone?.label ?? "흑백"}
               </span>
-            </div>
-          </div>
-
-          <div className="mt-4 flex flex-wrap items-center gap-2 text-[11px] text-[#abf4c9]/70">
-            <span className="rounded-full border border-[#3bff99]/20 px-3 py-1">
-              소스: {readableSourceLabel}
-            </span>
-            {asciiText && (
-              <span className="rounded-full border border-[#3bff99]/20 px-3 py-1">
-                결과 크기: {asciiWidth}×{asciiHeight}
+              <span className="rounded-full border border-[#3bff99]/20 bg-black/40 px-3 py-1">
+                소스: {readableSourceLabel}
               </span>
-            )}
-          </div>
-
-          <div className="mt-6 flex justify-center overflow-x-auto">
-            <div
-              className="flex flex-col rounded border text-sm transition-colors"
-              style={{
-                height: `${previewHeight}px`,
-                width: `${previewWidth}px`,
-                minHeight: BASE_PREVIEW_MIN_HEIGHT,
-                minWidth: BASE_PREVIEW_MIN_HEIGHT,
-                color: previewColors.text,
-                backgroundColor: previewColors.background,
-                borderColor: previewColors.border,
-              }}
-            >
-              {isProcessing && (
-                <div className="flex flex-1 items-center justify-center p-3">
-                  <p>서버에서 ASCII 변환을 수행 중입니다...</p>
-                </div>
-              )}
-              {!isProcessing && asciiText && (
-                <div
-                  className="flex-1 overflow-auto rounded border bg-black/40 p-3 transition-colors"
-                  style={{
-                    borderColor: previewColors.border,
-                  }}
-                >
-                  <pre
-                    className="whitespace-pre"
-                    style={{
-                      ...(roundedFontSize
-                        ? {
-                            fontSize: `${roundedFontSize}px`,
-                            lineHeight: asciiLineHeight
-                              ? `${asciiLineHeight}px`
-                              : undefined,
-                          }
-                        : {}),
-                      color: colorizedAscii ? undefined : previewColors.text,
-                    }}
-                  >
-                    {colorizedAscii
-                      ? colorizedAscii.map((row, rowIndex) => (
-                          <Fragment key={rowIndex}>
-                            {row.map((cell, cellIndex) => (
-                              <span
-                                key={`${rowIndex}-${cellIndex}`}
-                                style={{ color: cell.color }}
-                              >
-                                {cell.char}
-                              </span>
-                            ))}
-                            {"\n"}
-                          </Fragment>
-                        ))
-                      : asciiText}
-                  </pre>
-                </div>
-              )}
-              {!isProcessing && !asciiText && (
-                <div className="flex flex-1 items-center justify-center p-3">
-                  <p>변환 전입니다. 플로팅 메뉴에서 소스를 준비한 뒤 변환 버튼을 눌러주세요.</p>
-                </div>
+              {asciiText && (
+                <span className="rounded-full border border-[#3bff99]/20 bg-black/40 px-3 py-1">
+                  결과: {asciiWidth}×{asciiHeight}
+                </span>
               )}
             </div>
           </div>
-
-          {asciiText && asciiFontSize && asciiFontSize < 6 && (
-            <p className="mt-2 text-[10px] text-[#abf4c9]/60">
-              결과 폭이 넓어 자동으로 축소되었습니다. 더 큰 문자 크기를 원한다면 품질을 낮추거나 문자 팔레트를 조정해 보세요.
-            </p>
+        </div>
+        
+        {/* Preview Content */}
+          {isProcessing && (
+            <div className="flex items-center justify-center p-6">
+              <p className="text-lg">서버에서 ASCII 변환을 수행 중입니다...</p>
+            </div>
           )}
+          {!isProcessing && asciiText && (
+            <div className="flex items-center justify-center p-6">
+              <pre
+                className="whitespace-pre"
+                style={{
+                  ...(roundedFontSize
+                    ? {
+                        fontSize: `${roundedFontSize}px`,
+                        lineHeight: asciiLineHeight
+                          ? `${asciiLineHeight}px`
+                          : undefined,
+                      }
+                    : {}),
+                  color: colorizedAscii ? undefined : previewColors.text,
+                }}
+              >
+                {colorizedAscii
+                  ? colorizedAscii.map((row, rowIndex) => (
+                      <Fragment key={rowIndex}>
+                        {row.map((cell, cellIndex) => (
+                          <span
+                            key={`${rowIndex}-${cellIndex}`}
+                            style={{ color: cell.color }}
+                          >
+                            {cell.char}
+                          </span>
+                        ))}
+                        {"\n"}
+                      </Fragment>
+                    ))
+                  : asciiText}
+              </pre>
+            </div>
+          )}
+          {!isProcessing && !asciiText && (
+            <div className="flex items-center justify-center p-6">
+              <p className="text-lg">변환 전입니다. 하단 플로팅 메뉴에서 소스를 준비한 뒤 변환 버튼을 눌러주세요.</p>
+            </div>
+          )}
+      </section>
 
+      {/* Error and Warning Messages */}
+      {(error || !!currentWarnings.length) && (
+        <div className="fixed bottom-28 left-1/2 z-10 w-full max-w-2xl -translate-x-1/2 space-y-2 px-4">
           {error && (
-            <div className="mt-4 rounded border border-red-400/40 bg-red-500/10 px-3 py-2 text-xs text-red-300">
+            <div className="rounded-lg border border-red-400/40 bg-red-500/20 px-4 py-3 text-xs text-red-300 backdrop-blur">
               {error}
             </div>
           )}
-
-          {!!currentWarnings.length && (
-            <div className="mt-4 space-y-2 text-[11px] text-[#e2ffb9]/80">
-              {currentWarnings.map((warning) => (
-                <div
-                  key={warning}
-                  className="rounded border border-[#e2ffb9]/30 bg-black/40 px-3 py-2"
-                >
-                  {warning}
-                </div>
-              ))}
+          {currentWarnings.map((warning) => (
+            <div
+              key={warning}
+              className="rounded-lg border border-[#e2ffb9]/30 bg-black/60 px-4 py-3 text-[11px] text-[#e2ffb9]/80 backdrop-blur"
+            >
+              {warning}
             </div>
-          )}
-
-          <div className="mt-6 grid gap-3 text-xs text-[#abf4c9]/70">
-            <div className="flex items-center justify-between rounded border border-[#3bff99]/20 bg-black/30 px-3 py-2">
-              <span>ASCII 텍스트</span>
-              <button
-                type="button"
-                onClick={handleCopyAscii}
-                disabled={!asciiText}
-                className="rounded border border-[#3bff99]/40 px-2 py-1 text-[10px] uppercase tracking-[0.3em] text-[#3bff99]/80 transition hover:border-[#3bff99] hover:text-[#3bff99] disabled:border-[#3bff99]/20 disabled:text-[#3bff99]/30"
-              >
-                복사
-              </button>
-            </div>
-            <div className="rounded border border-[#3bff99]/20 bg-black/30 px-3 py-2">
-              <span className="font-medium text-[#f3fff6]">다운로드 안내</span>
-              <p className="mt-1 text-[10px] uppercase text-[#abf4c9]/50">
-                변환이 완료되면 상단 플로팅 메뉴에서 원하는 유형을 선택해 즉시 내려받을 수 있습니다.
-              </p>
-            </div>
-          </div>
-        </section>
-      </div>
+          ))}
+        </div>
+      )}
 
       <FloatingToolbar
         isProcessing={isProcessing}

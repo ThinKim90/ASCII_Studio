@@ -789,8 +789,20 @@ export default function EditorPage() {
         body: formData,
       });
 
+      // response.ok 먼저 확인
+      if (!response.ok) {
+        // 에러 응답도 JSON일 수 있으니 시도
+        try {
+          const errorData = await response.json();
+          throw new Error(errorData.error ?? `서버 오류 (${response.status})`);
+        } catch (jsonError) {
+          // JSON 파싱 실패 시 상태 코드만 표시
+          throw new Error(`서버 오류: ${response.status} ${response.statusText}`);
+        }
+      }
+
       const data = (await response.json()) as ApiResponse;
-      if (!response.ok || !data.success || !data.result) {
+      if (!data.success || !data.result) {
         throw new Error(data.error ?? "변환에 실패했습니다.");
       }
       setResult(data.result);

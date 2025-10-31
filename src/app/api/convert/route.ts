@@ -46,12 +46,60 @@ async function getBufferFromSource(
   }
 
   if (url) {
-    const response = await fetch(url);
-    if (!response.ok) {
-      throw new Error(`이미지를 불러오는데 실패했습니다. (${response.status})`);
+    // URL 유효성 검증
+    let validUrl: URL;
+    try {
+      validUrl = new URL(url);
+      if (!['http:', 'https:'].includes(validUrl.protocol)) {
+        throw new Error('HTTP 또는 HTTPS URL만 지원합니다.');
+      }
+    } catch (e) {
+      throw new Error('유효하지 않은 URL입니다.');
     }
-    const arrayBuffer = await response.arrayBuffer();
-    return Buffer.from(arrayBuffer);
+
+    // 타임아웃과 함께 fetch
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 10000); // 10초 타임아웃
+
+    try {
+      const response = await fetch(url, {
+        signal: controller.signal,
+        redirect: 'follow',
+        headers: {
+          'User-Agent': 'ASCII-Studio/1.0',
+        },
+      });
+
+      clearTimeout(timeoutId);
+
+      if (!response.ok) {
+        throw new Error(`이미지를 불러오는데 실패했습니다. (${response.status})`);
+      }
+
+      // Content-Type 검증
+      const contentType = response.headers.get('content-type');
+      if (contentType && !contentType.startsWith('image/')) {
+        throw new Error('정확한 링크 주소가 아닙니다. 이미지를 새 탭에서 열고 주소창의 URL을 복사해주세요.');
+      }
+
+      const arrayBuffer = await response.arrayBuffer();
+      
+      if (arrayBuffer.byteLength === 0) {
+        throw new Error('빈 파일입니다.');
+      }
+
+      return Buffer.from(arrayBuffer);
+    } catch (error) {
+      clearTimeout(timeoutId);
+      
+      if (error instanceof Error) {
+        if (error.name === 'AbortError') {
+          throw new Error('요청 시간이 초과되었습니다. (10초)');
+        }
+        throw error;
+      }
+      throw new Error('이미지를 불러오는 중 오류가 발생했습니다.');
+    }
   }
 
   throw new Error("파일 또는 URL이 필요합니다.");

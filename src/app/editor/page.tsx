@@ -11,7 +11,7 @@ import {
   type ResolvedPalette,
   type ToneMode,
 } from "@/lib/ascii/presets";
-import { renderAsciiToCanvas, canvasToBlob } from "@/lib/canvas/render";
+import { renderAsciiToCanvas } from "@/lib/canvas/render";
 import GIF from "gif.js";
 
 const QUALITY_OPTIONS: { value: QualityLevel; label: string; hint: string }[] = [
@@ -50,6 +50,8 @@ interface FloatingToolbarProps {
   isProcessing: boolean;
   canConvert: boolean;
   sourceLabel: string;
+  sourceUrl: string;
+  onSourceUrlChange: (url: string) => void;
   onTriggerFilePicker: () => void;
   onOpenSettings: () => void;
   onConvert: () => void;
@@ -64,6 +66,8 @@ function FloatingToolbar({
   isProcessing,
   canConvert,
   sourceLabel,
+  sourceUrl,
+  onSourceUrlChange,
   onTriggerFilePicker,
   onOpenSettings,
   onConvert,
@@ -112,8 +116,18 @@ function FloatingToolbar({
         >
           파일 선택
         </button>
-        <div className="flex min-w-0 flex-1 items-center gap-2 text-[11px] text-[#abf4c9]/80">
-          <span className="truncate">{sourceLabel}</span>
+        <div className="flex min-w-0 flex-1 items-center gap-2 text-[11px]">
+          {activeSourceType === "none" ? (
+            <input
+              type="url"
+              value={sourceUrl}
+              onChange={(e) => onSourceUrlChange(e.target.value)}
+              placeholder="링크를 입력하거나 파일 선택"
+              className="w-full bg-transparent text-[#abf4c9]/80 outline-none placeholder:text-[#abf4c9]/50 focus:text-[#3bff99]"
+            />
+          ) : (
+            <span className="truncate text-[#abf4c9]/80">{sourceLabel}</span>
+          )}
           {showClearButton && (
             <button
               type="button"
@@ -883,10 +897,15 @@ export default function EditorPage() {
     const anchor = document.createElement("a");
     anchor.href = url;
     anchor.download = filename;
+    anchor.style.display = 'none';
     document.body.appendChild(anchor);
     anchor.click();
-    anchor.remove();
-    URL.revokeObjectURL(url);
+    
+    // 모바일에서도 충분한 시간 확보 후 정리
+    setTimeout(() => {
+      anchor.remove();
+      URL.revokeObjectURL(url);
+    }, 500);
   }, []);
 
   const handleDownload = useCallback(
@@ -941,17 +960,32 @@ export default function EditorPage() {
 
         const { canvas } = renderAsciiToCanvas(currentFrame, renderOptions);
         
-        canvasToBlob(canvas, "image/png").then((blob) => {
+        // 동기적 처리로 사용자 클릭 context 유지 (모바일 호환)
+        try {
+          const dataURL = canvas.toDataURL("image/png");
+          
+          // Data URL을 Blob으로 변환
+          const byteString = atob(dataURL.split(',')[1]);
+          const mimeString = dataURL.split(',')[0].split(':')[1].split(';')[0];
+          const ab = new ArrayBuffer(byteString.length);
+          const ia = new Uint8Array(ab);
+          for (let i = 0; i < byteString.length; i++) {
+            ia[i] = byteString.charCodeAt(i);
+          }
+          const blob = new Blob([ab], { type: mimeString });
+          
           triggerFileDownload(blob, `${baseName}-${timestamp}.png`);
-        }).catch((error) => {
+        } catch (error) {
           console.error("PNG 생성 실패:", error);
           setError("PNG 이미지 생성에 실패했습니다.");
-        });
+        }
         return;
       }
 
       if (variant === "gif" && isGifResult) {
-        // GIF 애니메이션 생성
+        // GIF 애니메이션 생성 중 알림
+        setError("GIF 생성 중... 완료되면 자동으로 다운로드됩니다.");
+        
         const renderOptions = {
           fontSize: roundedFontSize || 12,
           backgroundColor: resolvedPalette.background,
@@ -980,7 +1014,33 @@ export default function EditorPage() {
         });
 
         gif.on("finished", (blob) => {
-          triggerFileDownload(blob, `${baseName}-${timestamp}.gif`);
+          setError(null);
+          
+          // 모바일 브라우저 감지
+          const isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
+          
+          if (isMobile) {
+            // 모바일: Blob URL을 새 탭에서 열기
+            const url = URL.createObjectURL(blob);
+            const newWindow = window.open(url, '_blank');
+            
+            if (!newWindow) {
+              // 팝업 차단된 경우 현재 탭에서 열기
+              window.location.href = url;
+              setError("GIF가 현재 탭에서 열립니다. 이미지를 길게 눌러 저장하세요.");
+            } else {
+              setError("새 탭에서 GIF가 열렸습니다. 이미지를 길게 눌러 저장하세요.");
+            }
+            
+            // 10초 후 URL 정리
+            setTimeout(() => {
+              URL.revokeObjectURL(url);
+              setError(null);
+            }, 10000);
+          } else {
+            // 데스크톱: 일반 다운로드
+            triggerFileDownload(blob, `${baseName}-${timestamp}.gif`);
+          }
         });
 
         gif.on("progress", (progress) => {
@@ -1107,6 +1167,8 @@ export default function EditorPage() {
         isProcessing={isProcessing}
         canConvert={canConvert}
         sourceLabel={readableSourceLabel}
+        sourceUrl={sourceUrl}
+        onSourceUrlChange={setSourceUrl}
         onTriggerFilePicker={() => fileInputRef.current?.click()}
         onOpenSettings={() => setIsSettingsOpen(true)}
         onConvert={handleConvert}
